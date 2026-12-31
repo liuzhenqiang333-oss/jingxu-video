@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>镜序 • 家具视频工作流</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#193d35;font:14px/1.55 "Microsoft YaHei",sans-serif}button,textarea,input,select{font:inherit;color:inherit}button,select,input:not([type=range]),textarea{border:1px solid #cfd8cf;border-radius:9px;background:white;padding:9px 13px;min-width:0}button,select{cursor:pointer}button{font-weight:600;transition:.15s}button:hover{border-color:#287659;background:#ecf6e8}button:disabled{opacity:.45;cursor:default}.primary{background:#174f40;color:white;border-color:#174f40}.primary:hover{background:#2c6959}.accent{background:#d3f27f;border-color:#d3f27f;color:#173e34}.muted,small{color:#62756c}small{font-size:12px}strong{font-weight:650}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:.5px}h2{font-size:17px}nav{background:#103c33;color:#fff}nav>div,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread{justify-content:space-between}.wrap{max-width:1430px;margin:auto;padding:18px 3vw}nav button{color:white;background:transparent;border-color:#62897a}.brand{font-size:18px;font-weight:700;margin-right:auto}.logo{color:#d3f27f;margin-right:10px}.pill,.meta{font:12px/1.6 Consolas,monospace;letter-spacing:.6px}.pill{display:inline-block;padding:3px 10px;border-radius:6px;background:#e4eee3}.top{margin:4px 0 18px}.top p{margin-top:4px}.panel{background:#fff;border-radius:16px;border:1px solid #dfe5dd;overflow:hidden}.grid{display:grid;grid-template-columns:minmax(285px,28%) 1fr;gap:18px}.pad{padding:16px 19px}.list{max-height:700px;overflow:auto;padding:0 9px 9px}.item{display:grid;grid-template-columns:32px 1fr auto;text-align:left;width:100%;padding:11px 9px;border:1px solid transparent;align-items:center;gap:8px;margin-bottom:3px}.item.active{background:#eaf3e7;border-color:#a5c2a9}.item .num{color:#6e8b7c;font:16px Consolas}.item span{min-width:0}.item b,.item small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.item small{font-weight:400}.item em{font:11px/1.6 "Microsoft YaHei";color:#687c70}.item.active .num{color:#23604a}.stage{padding:15px 18px}.canvasbox{position:relative;background:#16392f;overflow:hidden;border-radius:10px}canvas{width:100%;display:block;aspect-ratio:16/9}.time{font:13px Consolas;white-space:nowrap}.controls{padding:12px 0}.controls input{flex:1;accent-color:#1b674f;min-width:70px}.strip{display:flex;gap:3px;overflow:auto}.strip button{flex-basis:0;padding:6px 0;min-width:34px;background:#e4ece5;border:none;font:13px/1.6 Consolas;border-radius:5px}.strip button.active{background:#195a49;color:white}.intro{background:#f4f6f1;border-radius:10px;padding:12px 14px;margin-top:12px}.intro p{margin:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}.music{margin-top:16px}.music .row{gap:12px}.music select{max-width:250px}.music small{display:block;margin-top:8px}#status{margin:14px 0 5px;color:#446457}dialog{border:none;border-radius:18px;padding:23px;width:min(630px,96vw);max-height:93vh;color:inherit;box-shadow:0 18px 65px #092d2938}dialog::backdrop{background:#092b26a3}label{display:grid;gap:5px;font-weight:600;margin:12px 0}label>input,label>textarea,label>select{width:100%;font-weight:400}textarea{resize:vertical}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.fields label{margin:7px 0}dialog .actions{margin-top:17px}.danger{color:#a54131}details{margin:14px 0}li{margin:8px 0}summary{cursor:pointer;font-weight:bold}.minor{padding:6px 10px;font-size:13px}.grow{flex:1}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#123d34;color:white;padding:12px 18px;border-radius:9px;z-index:20;max-width:90vw}#toast:empty{display:none}body.busy nav,body.busy main{pointer-events:none;opacity:.8}#stop{position:fixed;bottom:20px;right:20px;z-index:30}button:focus-visible{outline:3px solid #b4dc6b}
+@media(max-width:840px){.grid{grid-template-columns:1fr}.list{max-height:226px}.brand{width:100%}.stage,.pad{padding:12px}.wrap{padding:12px}.row{gap:6px}button,select{padding:8px}.fields{gap:7px}.music select{max-width:190px}}
+</style></head>
+<body><nav><div class="wrap"><div class="brand"><span class="logo">◩</span>镜序　<span style="font-size:14px;font-weight:400">家具视频工作流</span></div><button id="guide">工作流说明</button><button id="open">导入项目</button><button id="save">导出项目</button><button class="accent" id="render">合成视频 ↗</button></div></nav>
+<main class="wrap"><div class="row spread top"><div><div class="row"><h1 id="project"></h1><button class="minor" id="rename">项目设置</button><span class="pill" id="info"></span></div><p class="muted">整理素材　→　编辑分镜　→　导入生成片段　→　配乐与转场　→　预览导出</p></div><div class="row"><button id="batch">批量导入素材</button><button id="chat" class="primary">＋ 对话修改</button></div></div>
+<div class="grid"><section class="panel"><div class="row spread pad"><h2>分镜清单</h2><button class="minor" id="add">＋ 新增镜头</button></div><div class="list" id="list"></div></section>
+<section class="panel stage">
+<div class="row spread" style="margin-bottom:12px"><div class="row"><strong id="now"></strong><span id="badge" class="pill"></span></div><div class="row"><button id="asset" class="minor">选择图片或视频</button><button id="edit" class="primary">编辑分镜</button></div></div>
+<div class="canvasbox"><canvas id="screen" width="1920" height="1080"></canvas></div>
+<div class="row controls"><button id="play" class="minor">▶ 播放</button><span id="clock" class="time"></span><input type="range" id="seek" value="0" min="0" step=".01" aria-label="播放进度"><button class="minor" id="fxTest">预览转场</button></div>
+<div id="strip" class="strip"></div>
+<div class="intro"><div class="row spread"><small>分镜提示词</small><small id="fxinfo"></small></div><p id="prompt"></p><div class="row spread"><strong id="cap"></strong><button class="minor" id="copy">复制提示词</button></div></div>
+</section></div>
+<section class="panel music pad"><div class="row"><h2>背景音乐</h2><button id="audioImport">导入本地曲库</button><select id="track" aria-label="选择配乐"></select><span>音量</span><input type="range" id="volume" min="0" max="100" aria-label="背景音乐音量"><span id="vol"></span><div class="grow"></div><button id="suggest">匹配卖点字幕</button><button id="srt">导出 SRT</button><button id="prompts">导出提示词</button></div><small id="musicHint"></small></section>
+<p id="status" role="status"></p>
+</main>
+<dialog id="editor"><form id="editForm"><div class="row spread"><h2 id="editTitle"></h2><div class="row"><button type="button" id="up" class="minor">↑ 上移</button><button type="button" id="down" class="minor">↓ 下移</button></div></div>
+<div class="fields"><label>分镜名称<input id="title" required maxlength="45"></label><label>时长（秒）<input type="number" min=".5" max="60" step=".01" id="dur" required></label></div>
+<label>图生视频提示词<textarea id="desc" rows="3" required></textarea></label>
+<label>画面字幕，可留空或换行<textarea id="sub" rows="2" placeholder="例如 Underbed Storage"></textarea></label>
+<div class="fields"><label>字幕位置<select id="pos"><option value="tl">左上</option><option value="tr">右上</option><option value="tc">上方居中</option><option value="bl">左下</option><option value="bc">底部居中</option><option value="br">右下</option></select></label><label>字幕样式<select id="style"><option value="white">白字 · 深色底板</option><option value="dark">深灰 · 浅色底板</option><option value="plain">白字 · 阴影</option></select></label>
+<label>进入下一镜的特效<select id="fx"></select></label><label>转场时长（秒）<input type="number" min=".1" max="1" step=".05" id="span" required></label></div>
+<small id="editHint">转场占用当前镜头尾部，最长为本镜时长的 40%。最后一镜不转场。</small>
+<div class="row actions"><button type="button" class="danger minor" id="del">删除镜头</button><button type="button" class="minor" id="unbind">移除素材</button><div class="grow"></div><button type="button" data-close>取消</button><button class="primary">保存修改</button></div></form></dialog>
+<dialog id="talk"><h2>对话修改分镜</h2><p class="muted" style="margin-top:10px">每行一条，按下面的格式修改。省略镜号时修改当前镜头。支持中英文冒号。</p><div id="examples" class="intro"></div>
+<label>输入修改指令<textarea rows="6" id="commands" placeholder="第3镜 字幕：Easy-Access Storage"></textarea></label>
+<p id="feedback" class="danger"></p><div class="row actions"><button data-close>取消</button><button class="primary" id="apply">应用修改</button></div></dialog>
+<dialog id="settings"><h2>项目设置</h2><label>项目名称<input id="name" maxlength="65"></label><label>配乐关键词，用空格分开<input id="tags" placeholder="儿童 温馨 piano"></label><label>全片统一约束<textarea rows="3" id="rules"></textarea></label><p class="muted">全片约束会附在每条导出的提示词后。更换产品时，先核对示例镜头和卖点。</p><div class="row actions"><button id="reset" class="minor">恢复示例</button><div class="grow"></div><button data-close>取消</button><button class="primary" id="set">保存</button></div></dialog>
+<dialog id="help"><h2>从分镜到成片</h2><ol>
+<li>在「项目设置」修改产品名、配乐关键词和统一约束。当前是儿童床示例，删除与产品不符的镜头和字幕。</li>
+<li>点镜头后选「编辑分镜」，或用「对话修改」一次改多镜。导出提示词送入已有图生视频流程。此工具不调用外部模型。</li>
+<li>将生成片段命名为 01.mp4、02.mp4 等，再批量导入。也支持 shot_01.mp4、01_全景.jpg，或逐镜选文件。图片按原比例居中，视频从头播放，过短则定格，过长则截断。源片段静音。</li>
+<li>从本机导入可商用的音乐。自动模式优先选文件名匹配关键词且长度足够的曲目，短曲会循环。支持手动选择和静音。</li>
+<li>检查字幕、卖点与动作。合成时保持标签页在前台。浏览器优先尝试 MP4，不支持时用 WebM。实际帧率与编码能力取决于设备。</li>
+<li>项目 JSON 保存参数和文件名，不包含媒体。重开时重新选取素材。提示词修改后，需要用现有流程重生成对应片段并替换。</li>
+</ol><button class="primary" data-close>知道了</button></dialog>
+<input hidden type="file" id="json" accept=".json"><input hidden type="file" id="media" accept="image/*,video/*"><input hidden type="file" id="audio" accept="audio/*" multiple><div id="toast" role="status"></div><button hidden id="stop" class="danger">停止</button>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id), fxList={cut:'硬切',fade:'交叉溶解',black:'淡黑',white:'闪白',wipe:'左擦除',slide:'左推',zoom:'放大溶解'}, key='furniture.studio.v1',pad=n=>String(n).padStart(2,'0'),round=n=>Math.round(n*1000)/1000;
+const base=[
+['卧室全景',2.5,'由卧室全景缓慢推近，床体始终完整，保留床头和床尾。','','fade'],
+['侧面轮廓',1.25,'沿床侧平稳横移，展示床架比例，避免改变原始透视。','','cut'],
+['床头收纳',2.5,'向床头开放格缓推，对焦书籍与收纳空间。','Easy-Access Storage','cut'],
+['板面细节',1.25,'沿现有板面纹理轻移，保持材质本色与边缘清晰。','','fade'],
+['床下抽屉',2.5,'低机位展示床下抽屉，保留原图抽屉数量、位置及开启状态。','Underbed Storage','cut'],
+['抽屉特写',1.25,'沿抽屉边缘缓慢滑动，展示叠放整齐的衣物。','','black'],
+['灯带展示',2.5,'展示床头已有灯带，轻微推进，控制高光，保持灯带走向。','Ambient LED Lighting','fade'],
+['灯光细节',1.25,'对焦灯带与板面交界处，沿光线轻缓横移。','','cut'],
+['夜间氛围',2.5,'夜景缓慢拉远，保留窗外暗部层次，突出床头暖光。','A Cozy Bedtime','fade'],
+['全景收尾',2.5,'产品居中，轻微拉远后镜头停稳，最后半秒保持静止。','','cut']];
+function shot(a){return {title:a[0],duration:a[1],prompt:a[2],subtitle:a[3],transition:a[4],span:.3,pos:'tl',style:'white',file:''}}
+function demo(){return {version:1,name:'儿童储物床 · 示例项目',rules:'严格保留参考图中的产品结构、比例、色彩、材质和透视关系。运镜平稳，不增减部件，不生成文字或标识。',music:{tags:'儿童 温馨 轻快 kids piano warm',volume:32,track:'auto'},shots:base.map(shot)}}
+function check(p){
+ if(!p||p.version!==1||typeof p.name!=='string'||typeof p.rules!=='string'||typeof p.music?.tags!=='string'||typeof p.music.track!=='string'||!Number.isFinite(p.music.volume)||p.music.volume<0||p.music.volume>100||!Array.isArray(p.shots)||!p.shots.length||p.shots.length>80)throw Error('项目格式有误，请导入本工具导出的 JSON。');
+ for(const [i,s] of p.shots.entries())if(!s||!['title','prompt','subtitle','file','transition','pos','style'].every(k=>typeof s[k]==='string')||!s.title.trim()||!s.prompt.trim()||!Number.isFinite(s.duration)||s.duration<.5||s.duration>60||!Number.isFinite(s.span)||s.span<.1||s.span>1||!Object.hasOwn(fxList,s.transition)||!['tl','tr','tc','bl','bc','br'].includes(s.pos)||!['white','dark','plain'].includes(s.style))throw Error('第 '+(i+1)+' 镜参数无效。');
+ return p
+}
+function build(p){let end=0;return p.shots.map((s,i)=>{let start=end;end=round(start+s.duration);let transition=i===p.shots.length-1?'cut':s.transition,sec=transition==='cut'?0:round(Math.min(s.span,.4*s.duration)),lead=Math.min(.15,s.duration*.1);return {id:i+1,start,end,transition,seconds:sec,inTime:round(start+lead),outTime:round(end-Math.max(lead,sec)),text:s.subtitle,fullPrompt:[s.prompt,p.rules].join('\n')}})}
+function stamp(t){let v=Math.round(t*1000);return pad(Math.floor(v/3600000))+':'+pad(Math.floor(v/60000)%60)+':'+pad(Math.floor(v/1000)%60)+','+String(v%1000).padStart(3,'0')}
+function subtitles(p){return build(p).filter(x=>x.text.trim()).map((x,i)=>[i+1,stamp(x.inTime)+' --> '+stamp(x.outTime),x.text.trim()].join('\r\n')).join('\r\n\r\n')}
+function change(p,index,txt){
+ let next=structuredClone(p),last=index,lines=txt.trim().split(/\n/).filter(l=>l.trim());
+ if(!lines.length)throw Error('请输入指令。');
+ lines.forEach((line,n)=>{
+ const m=line.trim().match(/^(?:(?:第\s*)?(\d+)\s*(?:个?镜头|镜|分镜)?\s*)?(?:添加|修改|设置)?(提示词|字幕|字母|转场|时长|名称)\s*[:：]\s*(.*)$/);
+ if(!m)throw Error('第 '+(n+1)+' 行格式有误，未改动项目。');
+ const i=m[1]?Number(m[1])-1:index,s=next.shots[i],v=m[3].trim();if(!s)throw Error('第 '+(n+1)+' 行的镜号不存在。');
+ switch(m[2]){
+ case '字幕':case '字母':s.subtitle=v==='清空'?'':v;break;
+ case '提示词':s.prompt=v;break;
+ case '名称':s.title=v;break;
+ case '时长':s.duration=Number(v.replace(/秒$|s$/,''));break;
+ case '转场':if(i===p.shots.length-1)throw Error('最后一镜没有下一镜，请改前一镜的转场。');s.transition=Object.keys(fxList).find(k=>fxList[k]===v);if(!s.transition)throw Error('可用转场有 '+Object.values(fxList).join('、'));break;
+ }last=i
+ });return [check(next),last]
+}
+let p=demo(),current=0,t=0,tl,total,playing=false,recording=false,media=[],tracks=[],ctx,source,gain,dest,raf,stopper,toastTimer,started;
+try{let d=localStorage.getItem(key);if(d)p=check(JSON.parse(d))}catch{}
+let stored=false;
+const cv=$('screen'),g=cv.getContext('2d',{alpha:false}),W=1920,H=1080;
+function notify(msg){$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',4300)}
+function put(id,v){$(id).textContent=v}
+function duration(){tl=build(p);total=tl.at(-1).end}
+function fresh(i=current){duration();current=Math.max(0,Math.min(i,p.shots.length-1));t=tl[current].start;try{localStorage.setItem(key,JSON.stringify(p));stored=true}catch{stored=false}
+ put('project',p.name);put('info','16:9  ·  1080P  /  '+p.shots.length+' 镜  /  '+total.toFixed(2)+' s');
+ $('seek').max=total;$('list').replaceChildren();$('strip').replaceChildren();
+ p.shots.forEach((s,j)=>{
+ let b=document.createElement('button');b.className='item';b.innerHTML='<span class="num"></span><span><b></b><small></small></span><em></em>';
+ b.firstChild.textContent=pad(j+1);b.querySelector('b').textContent=s.title;b.querySelector('small').textContent=tl[j].start+' – '+tl[j].end+' s'+(s.subtitle?'  ·  字幕':'')+(media[j]?'  ✓':'');b.lastChild.textContent=j===tl.length-1?'收尾':fxList[s.transition];
+ b.onclick=()=>go(j);b.ondblclick=()=>edit();$('list').append(b);
+ let c=document.createElement('button');c.textContent=pad(j+1);c.style.flexGrow=s.duration;c.title=s.title;c.onclick=()=>go(j);$('strip').append(c)
+ });musicUI();select();sync(t);draw(t);status()}
+function status(){let missing=p.shots.filter((s,j)=>!media[j]).length,short=p.shots.filter((s,j)=>media[j]?.v&&media[j].el.duration+.04<s.duration).length,brief=tl.filter(x=>x.text&&x.outTime-x.inTime<1.5).length;
+ put('status',[(stored?'参数已在本机暂存':'请导出项目备份'),missing?'待导入 '+missing+' 镜，示意画面不能用于合成':'素材已齐',short?short+' 个短片尾部将定格':'',brief?brief+' 条字幕不足 1.5 秒，请检查':'','项目文件不含媒体，重新打开请关联素材。'].filter(Boolean).join('　·　'))}
+function select(){let s=p.shots[current],x=tl[current];['list','strip'].forEach(id=>Array.from($(id).children).forEach((b,i)=>b.classList.toggle('active',i===current)));
+ put('now',pad(current+1)+'　'+s.title);put('badge',media[current]?(media[current].v?'视频':'图片'):(s.file?'待关联 '+s.file:'示意画面'));put('prompt',s.prompt);put('cap',s.subtitle||'无字幕');put('fxinfo',current===tl.length-1?'结束':fxList[x.transition]+(x.seconds?' · '+x.seconds+' s':''));$('fxTest').disabled=current===tl.length-1}
+function locate(time){let j=tl.findIndex(x=>x.end>time);return j<0?tl.length-1:j}
+function go(j){pause();current=j;t=tl[j].start;select();sync(t);draw(t)}
+function edit(){let s=p.shots[current];put('editTitle','编辑镜头 '+pad(current+1));for(let [id,k] of Object.entries({title:'title',dur:'duration',desc:'prompt',sub:'subtitle',pos:'pos',style:'style',fx:'transition',span:'span'}))$(id).value=s[k];
+ $('up').disabled=!current;$('down').disabled=$('fx').disabled=$('span').disabled=current===p.shots.length-1;$('del').disabled=p.shots.length<2;$('unbind').disabled=!s.file&&!media[current];$('editor').showModal()}
+function commit(){if(!$('editForm').reportValidity())return false;let s=p.shots[current];if(!$('title').value.trim()||!$('desc').value.trim())return false;
+ Object.assign(s,{title:$('title').value.trim(),duration:+$('dur').value,prompt:$('desc').value.trim(),subtitle:$('sub').value.trim(),transition:$('fx').value,span:+$('span').value,pos:$('pos').value,style:$('style').value});$('editor').close();return true}
+function move(delta){if(!commit())return;let j=current+delta;for(let a of [p.shots,media])[a[current],a[j]]=[a[j],a[current]];fresh(j)}
+function release(m){if(m){if(m.v)m.el.pause();URL.revokeObjectURL(m.url)}}
+function clearMedia(){media.forEach(release);media=[]}
+for(let [k,v] of Object.entries(fxList))$('fx').add(new Option(v,k));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('editForm').onsubmit=e=>{e.preventDefault();if(commit())fresh()};
+$('up').onclick=()=>move(-1);$('down').onclick=()=>move(1);
+$('del').onclick=()=>{if(confirm('删除此镜头和关联信息？原文件不会删除。')){release(media[current]);media.splice(current,1);p.shots.splice(current,1);$('editor').close();fresh()}};
+$('unbind').onclick=()=>{if(!commit())return;release(media[current]);media[current]=null;p.shots[current].file='';fresh()};
+$('add').onclick=()=>{if(tl.length>=80)return notify('已达 80 镜上限');p.shots.push(shot(['新镜头',2,'平稳缓推，完整展示产品。','','cut']));fresh(p.shots.length-1);edit()};
+$('edit').onclick=edit;$('guide').onclick=()=>$('help').showModal();
+$('rename').onclick=()=>{$('name').value=p.name;$('tags').value=p.music.tags;$('rules').value=p.rules;$('settings').showModal()};
+$('set').onclick=()=>{p.name=$('name').value.trim()||'家具视频';p.music.tags=$('tags').value;p.rules=$('rules').value.trim();$('settings').close();fresh()};
+$('reset').onclick=()=>{if(confirm('恢复儿童床示例并清空当前分镜？请先导出需要保留的项目。')){clearMedia();p=demo();$('settings').close();fresh(0)}};
+$('chat').onclick=()=>{let a='第'+(current+1)+'镜 ';put('examples',a+'提示词：沿床侧缓慢横移，展示收纳空间。\n'+a+'字幕：Underbed Storage\n'+(current<tl.length-1?a+'转场：交叉溶解\n':'')+a+'时长：2.5\n支持名称、提示词、字幕、时长、转场。删除文字请填“字幕：清空”。');$('examples').style.whiteSpace='pre-line';$('commands').value='';put('feedback','');$('talk').showModal()};
+$('apply').onclick=()=>{try{[p,current]=change(p,current,$('commands').value);$('talk').close();fresh();notify('已更新分镜，素材内容不会自动改变。')}catch(e){put('feedback',e.message)}};
+function suggest(){
+ let features=[[/床下抽屉|床底抽屉|床下收纳|床下储物/,'Underbed Storage'],[/床头收纳|床头储物|开放格|开放架/,'Easy-Access Storage'],[/灯带|LED灯/i,'Ambient LED Lighting'],[/拖床/,'Pull-Out Trundle'],[/封闭储物|带门收纳/,'Concealed Storage'],[/圆角/,'Rounded Corners'],[/书架/,'Bookshelf'],[/USB充电/i,'USB Charging']];
+ let seen=new Set(p.shots.map(s=>s.subtitle.trim().toLowerCase())),options=[];
+ p.shots.forEach((s,i)=>{if(s.subtitle||tl[i].outTime-tl[i].inTime<1.5||/无|没有|不带|取消|去掉/.test(s.title))return;let f=features.find(([r])=>r.test(s.title));if(f&&!seen.has(f[1].toLowerCase())){seen.add(f[1].toLowerCase());options.push([i,f[1]])}});
+ if(!options.length)return notify('没有待填的匹配项。仅根据分镜名称填写空白、足够长且不重复的卖点。');
+ if(confirm('请按实际产品确认以下字幕。匹配依据是镜头名称，未分析图片。\n'+options.map(([i,v])=>pad(i+1)+' '+p.shots[i].title+' → '+v).join('\n'))){for(let [i,v] of options)p.shots[i].subtitle=v;fresh(options[0][0])}
+}
+$('suggest').onclick=suggest;
+function download(blob,filename){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function saveText(str,file){download(new Blob([str],{type:'text/plain;charset=utf-8'}),file)}
+$('save').onclick=()=>saveText(JSON.stringify({...p,timeline:tl,selectedMusic:musicPick()?.name||null,output:{width:W,height:H,fps:30}},null,2),'project.json');
+$('prompts').onclick=()=>saveText(tl.map((x,j)=>pad(j+1)+'  '+p.shots[j].title+'  '+p.shots[j].duration+'s\n'+x.fullPrompt).join('\n\n'),'prompts.txt');
+$('srt').onclick=()=>{let str=subtitles(p);if(!str)return notify('尚未添加字幕');saveText(str,'subtitles.srt')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(tl[current].fullPrompt);notify('已复制提示词和全片约束')}catch{prompt('请复制以下内容',tl[current].fullPrompt)}};
+function pick(id){$(id).value='';$(id).click()}
+$('open').onclick=()=>pick('json');$('json').onchange=async e=>{try{let obj=check(JSON.parse(await e.target.files[0].text()));if(!confirm('载入项目将替换当前分镜。继续吗？'))return;clearMedia();p=obj;fresh(0)}catch(err){notify(err.message)}};
+
+function loadFile(file){return new Promise((resolve,reject)=>{let v=file.type.startsWith('video/')||/\.(mp4|mov|webm|m4v)$/i.test(file.name),el=v?document.createElement('video'):new Image(),url=URL.createObjectURL(file),m={v,el,url};
+ let bad=()=>{clearTimeout(timer);release(m);reject(Error(file.name))},timer=setTimeout(bad,20000);
+ el.onerror=bad;el[v?'onloadeddata':'onload']=()=>{clearTimeout(timer);el.onerror=null;el.onloadeddata=null;el.onload=null;resolve(m)};
+ if(v){el.muted=true;el.playsInline=true;el.preload='auto';el.onseeked=()=>{if(!playing)draw(t)}}
+ el.src=url})}
+$('batch').onclick=()=>{$('media').multiple=true;pick('media')};$('asset').onclick=()=>{$('media').multiple=false;pick('media')};
+function match(name){let k=p.shots.findIndex(s=>s.file===name);if(k>=0)return k;let m=name.match(/^(?:shot[_ -]?)?(\d+)(?=\D|$)/i);return m?Number(m[1])-1:-1}
+function busy(v){document.body.classList.toggle('busy',v);document.querySelector('main').inert=v;document.querySelector('nav').inert=v}
+$('media').onchange=async e=>{let input=e.target,used=new Set(),bad=[];busy(true);
+ try{for(let f of input.files){let i=input.multiple?match(f.name):current;if(i<0||i>=tl.length||used.has(i)){bad.push(f.name);continue}
+ try{let m=await loadFile(f);release(media[i]);media[i]=m;p.shots[i].file=f.name;used.add(i)}catch{bad.push(f.name)}}fresh();notify('已关联 '+used.size+' 镜'+(bad.length?'。未识别或重复：'+bad.join('、'):'。'))}finally{busy(false)}};
+function audioContext(){if(!ctx){ctx=new AudioContext();dest=ctx.createMediaStreamDestination()}return ctx}
+function musicPick(){let m=p.music;if(m.track==='off'||!tracks.length)return null;if(m.track!=='auto')return tracks.find(a=>a.name===m.track);
+ let tags=m.tags.toLowerCase().split(/[\s,，、]+/).filter(Boolean);
+ function score(a){return (a.buf.duration>=total?100:0)+tags.filter(tag=>a.name.toLowerCase().includes(tag)).length*5-Math.min(4,Math.abs(a.buf.duration-total)*.01)}
+ return [...tracks].sort((a,b)=>score(b)-score(a))[0]}
+function musicUI(){let sel=$('track'),m=p.music;sel.replaceChildren(new Option('自动匹配','auto'),new Option('不配乐','off'));for(let a of tracks)sel.add(new Option(a.name,a.name));if(!['auto','off'].includes(m.track)&&!tracks.some(a=>a.name===m.track))sel.add(new Option('待关联 '+m.track,m.track));sel.value=m.track;$('volume').value=m.volume;put('vol',m.volume+'%');let a=musicPick();put('musicHint',m.track==='off'?'将输出无声画面。':a?'已选择 '+a.name+' · '+a.buf.duration.toFixed(1)+' 秒 · '+(a.buf.duration<total?'短曲循环':'按片长截取')+' · 首尾淡入淡出，素材原声静音。':'请导入有使用权的本地音乐。自动模式按时长和文件名关键词选择，未关联时无声。')}
+$('audioImport').onclick=()=>pick('audio');
+$('audio').onchange=async e=>{busy(true);let n=0;try{for(let f of e.target.files){try{let buf=await audioContext().decodeAudioData(await f.arrayBuffer());tracks=tracks.filter(a=>a.name!==f.name);tracks.push({buf,name:f.name});n++}catch{}}if(p.music.track==='off'&&n)p.music.track='auto';fresh();notify('可用音乐 '+n+' / '+e.target.files.length+' 首')}finally{busy(false)}};
+$('track').onchange=e=>{p.music.track=e.target.value;fresh()};
+$('volume').oninput=e=>{p.music.volume=+e.target.value;put('vol',p.music.volume+'%');if(gain)gain.gain.value=p.music.volume/100;try{localStorage.setItem(key,JSON.stringify(p))}catch{}};
+function musicStart(a){if(!a)return;source=ctx.createBufferSource();source.buffer=a.buf;source.loop=true;gain=ctx.createGain();gain.gain.value=p.music.volume/100;source.connect(gain);gain.connect(ctx.destination);gain.connect(dest);source.start(0,t%a.buf.duration)}
+function pause(){playing=false;cancelAnimationFrame(raf);for(let m of media)if(m?.v)m.el.pause();if(source){source.stop();source.disconnect();source=null;gain.disconnect();gain=null}put('play','▶ 播放');$('stop').hidden=true}
+function sync(time){let j=locate(time);media.forEach((m,i)=>{if(!m?.v)return;let v=m.el,local=Math.min(Math.max(0,time-tl[i].start),Math.max(0,v.duration-.035));
+ if(i!==j||!playing){v.pause();if(Math.abs(v.currentTime-local)>.025)v.currentTime=local}
+ else if(!v.ended||local<v.duration-.08){if(Math.abs(v.currentTime-local)>.2)v.currentTime=local;if(v.paused&&local<v.duration-.04)v.play().catch(()=>{})}
+ })}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function schematic(i,local){
+ let night=i>=6&&i<=8;rect(0,0,W,H,night?'#253d50':'#ebe5da');rect(0,815,W,265,night?'#3c4755':'#cbbfac');
+ g.save();let k=([1,1.12,1.5,1.8,1.36,1.7,1.25,1.45,1.1,1][i]||1)+local*.009;
+ g.translate(960,540);g.scale(k,k);g.translate(-960,-(i===4||i===5?730:i===2||i===7?415:540));
+ let wood=night?'#997962':'#b78e6b',shade=night?'#544a4c':'#896d55',cloth=night?'#748b9d':'#9fb8a7',white=night?'#abbcc6':'#fff9ef';
+ rect(130,45,345,685,night?'#112737':'#fdf9e9');rect(289,45,18,685,white);rect(130,370,345,16,white);
+ rect(521,293,884,520,wood);rect(545,317,836,145,shade);for(let x of [808,1112])rect(x,317,21,145,wood);
+ for(let j=0;j<5;j++)rect(616+j*26,362+(j%3)*15,22,100-(j%3)*15,[white,cloth,'#cf986c'][j%3]);
+ rect(545,452,836,10,night?'#ffdb92':'#d5b99b');rect(480,668,967,236,wood);
+ for(let x of [495,970]){rect(x,724,460,158,shade);rect(x+4,728,452,150,wood);rect(x+180,745,106,12,shade)}
+ function soft(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+ soft(482,577,963,125,30,white);soft(573,494,366,119,44,white);soft(981,494,366,119,44,white);soft(460,609,1007,88,22,cloth);soft(1040,609,230,183,18,night?'#d4a87e':'#e9c39d');
+ rect(1500,690,235,165,wood);rect(1602,530,18,160,shade);soft(1520,474,180,105,40,night?'#ffdf9e':'#fff5dc');g.restore();
+ g.font='500 30px sans-serif';g.fillStyle=night?'#f4f5ef':'#4d6056';g.textAlign='right';g.fillText('分镜示意  /  '+pad(i+1),W-60,H-48)
+}
+function layer(i,local){let m=media[i];if(!m)return schematic(i,local);let el=m.el,w=el.videoWidth||el.naturalWidth,h=el.videoHeight||el.naturalHeight;rect(0,0,W,H,'#151b18');if(w&&h){let k=Math.min(W/w,H/h);g.drawImage(el,(W-w*k)/2,(H-h*k)/2,w*k,h*k)}}
+function caption(s,x,time){
+ if(!s.subtitle||time<x.inTime||time>=x.outTime)return;
+ let lines=s.subtitle.split('\n'),size=70;g.save();g.font='600 '+size+'px Arial, Microsoft YaHei, sans-serif';
+ let width=Math.max(...lines.map(l=>g.measureText(l).width));size=Math.max(1,Math.floor(size*Math.min(1,1580/Math.max(1,width),730/(lines.length*size*1.3))));g.font='600 '+size+'px Arial, Microsoft YaHei, sans-serif';width=Math.min(1590,Math.max(...lines.map(l=>g.measureText(l).width)))+72;
+ let height=lines.length*size*1.3+34,px=s.pos[1]==='l'?108:s.pos[1]==='r'?W-width-108:(W-width)/2,py=s.pos[0]==='t'?90:H-height-90;
+ g.globalAlpha=Math.min(1,(time-x.inTime)/.12,(x.outTime-time)/.1);py+=12*(1-g.globalAlpha);
+ if(s.style!=='plain'){g.fillStyle=s.style==='dark'?'rgba(255,255,255,.86)':'rgba(12,28,23,.7)';g.beginPath();g.roundRect(px,py,width,height,17);g.fill()}else{g.shadowBlur=10;g.shadowColor='#111';g.shadowOffsetY=3}
+ g.fillStyle=s.style==='dark'?'#24322e':'white';g.textAlign='center';g.textBaseline='middle';lines.forEach((l,n)=>g.fillText(l,px+width/2,py+17+(n+.5)*size*1.3,1590));g.restore()
+}
+function draw(time){let i=locate(time),x=tl[i],local=time-x.start;if(i!==current){current=i;select()}
+ let a=x.seconds?Math.max(0,Math.min(1,1-(x.end-time)/x.seconds)):0;
+ layer(i,local);if(a>0&&i+1<tl.length){g.save();let f=x.transition;
+ if(f==='white'||f==='black'){if(a>.5)layer(i+1,0);g.globalAlpha=1-Math.abs(1-2*a);rect(0,0,W,H,f==='white'?'white':'black')}
+ else{if(f==='wipe'){g.beginPath();g.rect(W*(1-a),0,W*a,H);g.clip()}else if(f==='slide'){g.translate(W*(1-a),0)}else{g.globalAlpha=a;if(f==='zoom'){g.translate(W/2,H/2);g.scale(1.12-.12*a,1.12-.12*a);g.translate(-W/2,-H/2)}}layer(i+1,0)}g.restore()}
+ caption(p.shots[i],x,(!playing&&!recording&&time===x.start)?(x.inTime+x.outTime)/2:time);$('seek').value=time;put('clock',time.toFixed(2)+' / '+total.toFixed(2)+' s')
+}
+function outputType(audio){if(!window.MediaRecorder||!cv.captureStream)return '';return ['video/mp4;codecs=avc1.42E028'+(audio?',mp4a.40.2':''),'video/mp4','video/webm;codecs=vp9'+(audio?',opus':''),'video/webm'].find(v=>MediaRecorder.isTypeSupported(v))}
+async function run(exporting=false,until=total){
+ pause();if(exporting&&p.shots.some((s,i)=>!media[i]))return notify('请先为所有分镜导入图片或视频。');
+ let a=musicPick(),rec,chunks=[],canceled=false,stream;
+ if(exporting&&!a&&!confirm('尚未关联音乐，将导出无声视频。继续吗？'))return;
+ if(exporting||t>=total-.01)t=0;
+ try{
+ if(a)await audioContext().resume();sync(t);draw(t);
+ if(exporting){
+ let mime=outputType(!!a);if(!mime)throw Error('浏览器不支持录制，请导出项目后交由已有剪辑程序处理。');
+ busy(true);recording=true;await Promise.all(media.filter(m=>m?.v&&m.el.seeking).map(m=>new Promise(r=>{m.el.addEventListener('seeked',r,{once:true});setTimeout(r,2000)})));
+ stream=cv.captureStream(30);if(a)stream.addTrack(dest.stream.getAudioTracks()[0]);
+ rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:9000000});
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{stream.getVideoTracks().forEach(v=>v.stop());recording=false;busy(false);if(!canceled&&chunks.length){download(new Blob(chunks,{type:mime}),'final.'+(mime.includes('mp4')?'mp4':'webm'));notify('合成完成，请检查导出的视频。')}else notify(canceled?'已停止合成':'未录到画面。')};
+ rec.onerror=()=>{canceled=true;pause();busy(false);recording=false;notify('录制失败，请尝试其他浏览器。')};rec.start(500);$('stop').hidden=false
+ }
+ playing=true;musicStart(a);started=performance.now()-t*1000;put('play','暂停');
+ stopper=()=>{canceled=true;pause();if(rec&&rec.state!=='inactive')rec.stop()};
+ function frame(now){if(!playing)return;t=Math.max(0,Math.min(until,(now-started)/1000));sync(t);draw(t);
+ if(gain)gain.gain.value=p.music.volume/100*Math.min(1,t/.3,(total-t)/.8);
+ if(t>=until){pause();if(rec&&rec.state!=='inactive')rec.stop();return}raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame)
+ }catch(e){pause();canceled=true;if(rec&&rec.state!=='inactive')rec.stop();stream?.getVideoTracks().forEach(v=>v.stop());recording=false;busy(false);notify('无法播放或导出。'+e.message)}
+}
+$('play').onclick=()=>playing?pause():run();$('fxTest').onclick=()=>{pause();let x=tl[current];t=Math.max(x.start,x.end-x.seconds-.6);run(false,Math.min(total,x.end+.65))};
+$('seek').oninput=e=>{pause();t=+e.target.value;sync(t);draw(t)};$('render').onclick=()=>run(true);$('stop').onclick=()=>stopper?.();
+document.addEventListener('click',e=>{if(playing&&!recording&&e.target.closest('button')&&!['play','stop'].includes(e.target.id))pause()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording)stopper?.()});
+fresh(0);
+</script></body></html>
